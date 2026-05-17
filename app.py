@@ -11,12 +11,9 @@ from transformers import AutoModelForSequenceClassification, AutoTokenizer
 import gdown
 import time
 
-# ==================== КОНФИГУРАЦИЯ ====================
 MODEL_DIR = "./model"
 MODEL_URL = "https://drive.google.com/uc?id=1Rv6Mo668KzEXaTO56M597SEQQt8TNvLS"
 
-
-# ==================== ЗАГРУЗКА МОДЕЛИ ====================
 def download_model():
     """Скачивает веса модели если их нет"""
     model_path = os.path.join(MODEL_DIR, "pytorch_model.bin")
@@ -54,8 +51,6 @@ def load_model():
         st.error(f"❌ Ошибка загрузки модели: {e}")
         return None, None
 
-
-# ==================== ИНИЦИАЛИЗАЦИЯ ====================
 def init_session_state():
     if 'history' not in st.session_state:
         st.session_state.history = []
@@ -598,7 +593,6 @@ def create_sentiment_pie(summary, theme):
 def chat_page():
     texts = TEXTS[st.session_state.language]
 
-    # Отображение средней оценки
     if st.session_state.history:
         last_analysis = st.session_state.history[-1]
         summary = last_analysis['summary']
@@ -617,10 +611,8 @@ def chat_page():
         </div>
         """, unsafe_allow_html=True)
 
-    # Контейнер чата
     st.markdown('<div class="chat-container">', unsafe_allow_html=True)
 
-    # История сообщений
     chat_history = st.container(height=400)
     with chat_history:
         if not st.session_state.chat_messages:
@@ -647,7 +639,6 @@ def chat_page():
                     </div>
                     """, unsafe_allow_html=True)
 
-    # Панель ввода
     col1, col2 = st.columns([4, 1])
 
     with col1:
@@ -661,7 +652,6 @@ def chat_page():
     with col2:
         analyze_text = st.button(texts['send'], use_container_width=True, key="send_button")
 
-    # Загрузка файлов
     st.markdown(f"**{texts['upload_file_btn']}**")
     uploaded_file = st.file_uploader(
         texts['file_formats'],
@@ -672,7 +662,6 @@ def chat_page():
 
     st.markdown('</div>', unsafe_allow_html=True)
 
-    # Обработка текстового ввода
     if analyze_text and user_input:
         with st.spinner(texts['analyzing_text']):
             analysis = analyze_sentiment(user_input, "text", st.session_state.language)
@@ -689,7 +678,6 @@ def chat_page():
             })
             st.rerun()
 
-    # Обработка загруженного файла
     if uploaded_file is not None and uploaded_file.name not in st.session_state.processed_files:
         try:
             file_type = uploaded_file.name.split('.')[-1].lower()
@@ -748,7 +736,6 @@ def analytics_page():
         scores = [result["sentiment_score"] for result in current_analysis["results"]]
         summary = current_analysis["summary"]
 
-        # Ключевые метрики
         col1, col2, col3, col4 = st.columns(4)
 
         with col1:
@@ -760,7 +747,6 @@ def analytics_page():
         with col4:
             st.metric(texts['total_reviews'], current_analysis['total_reviews'])
 
-        # Визуализации
         col_viz1, col_viz2 = st.columns(2)
 
         with col_viz1:
@@ -769,10 +755,8 @@ def analytics_page():
         with col_viz2:
             st.plotly_chart(create_box_plot(scores, st.session_state.theme), use_container_width=True)
 
-        # Круговая диаграмма
         st.plotly_chart(create_sentiment_pie(summary, st.session_state.theme), use_container_width=True)
 
-        # Детальная таблица результатов
         st.subheader(texts['detailed_results'])
         results_df = pd.DataFrame(current_analysis["results"])
         st.dataframe(results_df, use_container_width=True)
@@ -824,7 +808,6 @@ def main():
         initial_sidebar_state="collapsed"
     )
 
-    # Проверка загрузки модели
     if st.session_state.model is None:
         st.warning("🔄 Модель загружается... Подождите немного")
         st.session_state.model, st.session_state.tokenizer = load_model()
